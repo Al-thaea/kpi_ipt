@@ -157,6 +157,10 @@ cython_debug/
 /sikorsky_ctf/
 /cipher_and_cyber/
 /ctf_dashboard/
+/infosec-site/
+/sikorsky/node_modules/
+/sikorsky/dist/
+/sikorsky/.vite/
 
 # PyCharm
 #  JetBrains specific template is maintained in a separate JetBrains.gitignore that can
