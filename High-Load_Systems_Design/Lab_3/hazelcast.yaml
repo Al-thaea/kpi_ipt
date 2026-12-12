@@ -1,0 +1,16 @@
+hazelcast:
+  cluster-name: dev
+  network:
+    port:
+      port: 5701
+    join:
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+        member-list:
+          - hz1
+          - hz2
+          - hz3
+  cp-subsystem:
+    cp-member-count: 3

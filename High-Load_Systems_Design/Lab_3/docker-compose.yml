@@ -1,0 +1,30 @@
+services:
+  hz1:
+    image: hazelcast/hazelcast:5.4.0
+    container_name: hz1
+    environment:
+      JAVA_OPTS: "-Dhazelcast.config=/opt/hazelcast/config_ext/hazelcast.yaml -Xmx512m"
+    volumes:
+      - ./hazelcast.yaml:/opt/hazelcast/config_ext/hazelcast.yaml
+    ports:
+      - "5701:5701"
+
+  hz2:
+    image: hazelcast/hazelcast:5.4.0
+    container_name: hz2
+    environment:
+      JAVA_OPTS: "-Dhazelcast.config=/opt/hazelcast/config_ext/hazelcast.yaml -Xmx512m"
+    volumes:
+      - ./hazelcast.yaml:/opt/hazelcast/config_ext/hazelcast.yaml
+    ports:
+      - "5702:5701"
+
+  hz3:
+    image: hazelcast/hazelcast:5.4.0
+    container_name: hz3
+    environment:
+      JAVA_OPTS: "-Dhazelcast.config=/opt/hazelcast/config_ext/hazelcast.yaml -Xmx512m"
+    volumes:
+      - ./hazelcast.yaml:/opt/hazelcast/config_ext/hazelcast.yaml
+    ports:
+      - "5703:5701"
