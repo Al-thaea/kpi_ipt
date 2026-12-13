@@ -1,0 +1,19 @@
+
+services:
+  mongo1:
+    image: mongo:7.0
+    container_name: mongo1
+    network_mode: host
+    command: ["mongod", "--replSet", "rs0", "--port", "27017", "--bind_ip", "127.0.0.1"]
+ 
+  mongo2:
+    image: mongo:7.0
+    container_name: mongo2
+    network_mode: host
+    command: ["mongod", "--replSet", "rs0", "--port", "27018", "--bind_ip", "127.0.0.1"]
+ 
+  mongo3:
+    image: mongo:7.0
+    container_name: mongo3
+    network_mode: host
+    command: ["mongod", "--replSet", "rs0", "--port", "27019", "--bind_ip", "127.0.0.1"]
