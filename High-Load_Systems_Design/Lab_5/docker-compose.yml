@@ -1,0 +1,46 @@
+x-cassandra: &cassandra
+  image: cassandra:5.0
+  environment: &env
+    CASSANDRA_CLUSTER_NAME: lab5
+    CASSANDRA_SEEDS: "172.30.0.2,172.30.0.3"
+    MAX_HEAP_SIZE: 512M
+    HEAP_NEWSIZE: 128M
+  healthcheck:
+    test: ["CMD", "cqlsh", "-e", "describe keyspaces"]
+    interval: 15s
+    timeout: 10s
+    retries: 20
+
+services:
+  cass1:
+    <<: *cassandra
+    container_name: cass1
+    networks:
+      cassnet:
+        ipv4_address: 172.30.0.2
+
+  cass2:
+    <<: *cassandra
+    container_name: cass2
+    networks:
+      cassnet:
+        ipv4_address: 172.30.0.3
+    depends_on:
+      cass1:
+        condition: service_healthy
+
+  cass3:
+    <<: *cassandra
+    container_name: cass3
+    networks:
+      cassnet:
+        ipv4_address: 172.30.0.4
+    depends_on:
+      cass2:
+        condition: service_healthy
+
+networks:
+  cassnet:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
