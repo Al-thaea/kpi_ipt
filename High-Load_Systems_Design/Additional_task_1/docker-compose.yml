@@ -1,0 +1,45 @@
+# PostgreSQL + кластер Hazelcast 5.4.0 з трьох нод.
+# Конфіг кластера обирається змінною HZ_CONFIG:
+#   hazelcast-wt.yaml  — write-through (за замовчуванням)
+#   hazelcast-wb.yaml  — write-behind (затримка запису 5 с)
+x-hz: &hz
+  image: hazelcast/hazelcast:5.4.0
+  environment:
+    JAVA_OPTS: "-Dhazelcast.config=/opt/hazelcast/config_ext/${HZ_CONFIG:-hazelcast-wt.yaml} -Xmx512m"
+    CLASSPATH: "/opt/hazelcast/CLASSPATH_EXT/*"
+  volumes:
+    - ./hazelcast-wt.yaml:/opt/hazelcast/config_ext/hazelcast-wt.yaml
+    - ./hazelcast-wb.yaml:/opt/hazelcast/config_ext/hazelcast-wb.yaml
+    - ./jdbc:/opt/hazelcast/CLASSPATH_EXT
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: adv1-postgres
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: countersdb
+    volumes:
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "countersdb"]
+      interval: 3s
+      retries: 20
+
+  hz1:
+    <<: *hz
+    container_name: hz1
+    ports: ["5701:5701"]
+  hz2:
+    <<: *hz
+    container_name: hz2
+    ports: ["5702:5701"]
+  hz3:
+    <<: *hz
+    container_name: hz3
+    ports: ["5703:5701"]

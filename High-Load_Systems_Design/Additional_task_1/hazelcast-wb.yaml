@@ -1,0 +1,36 @@
+hazelcast:
+  cluster-name: dev
+  jet:
+    enabled: true            # GenericMapStore працює через SQL-рушій Hazelcast
+  network:
+    port:
+      port: 5701
+    join:
+      multicast:
+        enabled: false
+      tcp-ip:
+        enabled: true
+        member-list:
+          - hz1
+          - hz2
+          - hz3
+  data-connection:
+    pg:                      # підключення до PostgreSQL для GenericMapStore
+      type: JDBC
+      shared: true
+      properties:
+        jdbcUrl: jdbc:postgresql://postgres:5432/countersdb
+        user: postgres
+        password: postgres
+  map:
+    counters:
+      map-store:
+        enabled: true
+        initial-mode: LAZY   # завантаження з БД при першому зверненні до ключа (read-through)
+        write-delay-seconds: 5   # write-behind: запис у БД із затримкою 5 с
+        class-name: com.hazelcast.mapstore.GenericMapStore
+        properties:
+          data-connection-ref: pg
+          external-name: user_counter   # таблиця в БД
+          id-column: user_id            # ключ мапи = user_id
+          columns: counter              # значення мапи = колонка counter
